@@ -1,0 +1,6 @@
+{
+  "name": "FinDesk Pro — Business & Finance Toolkit",
+  "description": "All-in-one client-side financial calculator suite for business, finance, management, and accounting students.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
