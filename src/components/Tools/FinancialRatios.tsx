@@ -17,10 +17,14 @@ import {
   ToolHeader,
 } from '../Common/SharedUI';
 
+import type { ScenarioInputMap } from '../../types/scenarios';
+
 interface FinancialRatiosProps {
   currency: CurrencyCode;
   isFavorite: boolean;
   onToggleFavorite: () => void;
+  initialInputs?: ScenarioInputMap;
+  onSaveScenario?: (inputs: ScenarioInputMap) => void;
 }
 
 const DEFAULTS = {
@@ -46,8 +50,17 @@ export const FinancialRatios: React.FC<FinancialRatiosProps> = ({
   currency,
   isFavorite,
   onToggleFavorite,
+  initialInputs,
+  onSaveScenario,
 }) => {
-  const [inputs, setInputs] = useState(DEFAULTS);
+  const [inputs, setInputs] = useState(() => {
+    if (!initialInputs) return DEFAULTS;
+    const merged = { ...DEFAULTS };
+    (Object.keys(DEFAULTS) as (keyof typeof DEFAULTS)[]).forEach((k) => {
+      if (initialInputs[k] !== undefined) merged[k] = String(initialInputs[k]);
+    });
+    return merged;
+  });
   const [filterCat, setFilterCat] = useState<(typeof CATEGORIES)[number] | 'All'>('All');
   const sym = CURRENCIES[currency].symbol;
 
@@ -130,6 +143,7 @@ export const FinancialRatios: React.FC<FinancialRatiosProps> = ({
         onReset={() => setInputs(DEFAULTS)}
         onCopyResults={handleCopy}
         onPrint={() => window.print()}
+        onSaveScenario={onSaveScenario ? () => onSaveScenario({ ...inputs }) : undefined}
       />
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">

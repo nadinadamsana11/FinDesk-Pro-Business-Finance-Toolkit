@@ -30,10 +30,14 @@ import {
   ValidationNotice,
 } from '../Common/SharedUI';
 
+import type { ScenarioInputMap } from '../../types/scenarios';
+
 interface WorkingCapitalCccProps {
   currency: CurrencyCode;
   isFavorite: boolean;
   onToggleFavorite: () => void;
+  initialInputs?: ScenarioInputMap;
+  onSaveScenario?: (inputs: ScenarioInputMap) => void;
 }
 
 const DEFAULTS = {
@@ -50,8 +54,17 @@ export const WorkingCapitalCcc: React.FC<WorkingCapitalCccProps> = ({
   currency,
   isFavorite,
   onToggleFavorite,
+  initialInputs,
+  onSaveScenario,
 }) => {
-  const [inputs, setInputs] = useState(DEFAULTS);
+  const [inputs, setInputs] = useState(() => {
+    if (!initialInputs) return DEFAULTS;
+    const merged = { ...DEFAULTS };
+    (Object.keys(DEFAULTS) as (keyof typeof DEFAULTS)[]).forEach((k) => {
+      if (initialInputs[k] !== undefined) merged[k] = String(initialInputs[k]);
+    });
+    return merged;
+  });
   const sym = CURRENCIES[currency].symbol;
   const setField = (k: keyof typeof DEFAULTS) => (v: string) =>
     setInputs((prev) => ({ ...prev, [k]: v }));
@@ -137,6 +150,7 @@ export const WorkingCapitalCcc: React.FC<WorkingCapitalCccProps> = ({
         onReset={() => setInputs(DEFAULTS)}
         onCopyResults={handleCopy}
         onPrint={() => window.print()}
+        onSaveScenario={onSaveScenario ? () => onSaveScenario({ ...inputs }) : undefined}
       />
 
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">

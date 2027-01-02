@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import {
+  BookmarkPlus,
   Check,
   ChevronDown,
   ChevronUp,
@@ -22,6 +23,7 @@ interface ToolHeaderProps {
   onReset: () => void;
   onCopyResults: () => void;
   onPrint: () => void;
+  onSaveScenario?: () => void;
 }
 
 export const ToolHeader: React.FC<ToolHeaderProps> = ({
@@ -31,6 +33,7 @@ export const ToolHeader: React.FC<ToolHeaderProps> = ({
   onReset,
   onCopyResults,
   onPrint,
+  onSaveScenario,
 }) => {
   const [copied, setCopied] = useState(false);
   const category = CATEGORY_BY_ID[tool.category];
@@ -58,6 +61,17 @@ export const ToolHeader: React.FC<ToolHeaderProps> = ({
       </div>
 
       <div className="flex flex-wrap items-center gap-2 shrink-0 no-print">
+        {onSaveScenario && (
+          <button
+            type="button"
+            onClick={onSaveScenario}
+            className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium rounded-lg border border-[#6366F1]/45 bg-[#6366F1]/14 text-[#C7D2FE] hover:bg-[#6366F1]/25 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+          >
+            <BookmarkPlus className="w-3.5 h-3.5" />
+            <span>Save Scenario</span>
+          </button>
+        )}
+
         <button
           type="button"
           onClick={onToggleFavorite}

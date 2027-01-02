@@ -33,10 +33,14 @@ import {
   ValidationNotice,
 } from '../Common/SharedUI';
 
+import type { ScenarioInputMap } from '../../types/scenarios';
+
 interface NpvIrrPaybackProps {
   currency: CurrencyCode;
   isFavorite: boolean;
   onToggleFavorite: () => void;
+  initialInputs?: ScenarioInputMap;
+  onSaveScenario?: (inputs: ScenarioInputMap) => void;
 }
 
 const DEFAULT_RATE = '10';
@@ -46,9 +50,18 @@ export const NpvIrrPayback: React.FC<NpvIrrPaybackProps> = ({
   currency,
   isFavorite,
   onToggleFavorite,
+  initialInputs,
+  onSaveScenario,
 }) => {
-  const [discountRatePct, setDiscountRatePct] = useState(DEFAULT_RATE);
-  const [cashFlows, setCashFlows] = useState<string[]>(DEFAULT_FLOWS);
+  const [discountRatePct, setDiscountRatePct] = useState(
+    String(initialInputs?.discountRatePct ?? DEFAULT_RATE)
+  );
+  const [cashFlows, setCashFlows] = useState<string[]>(() => {
+    const saved = initialInputs?.cashFlows;
+    return Array.isArray(saved) && saved.length >= 2
+      ? saved.map(String)
+      : DEFAULT_FLOWS;
+  });
 
   const sym = CURRENCIES[currency].symbol;
   const numericFlows = useMemo(
@@ -136,6 +149,11 @@ export const NpvIrrPayback: React.FC<NpvIrrPaybackProps> = ({
         }}
         onCopyResults={handleCopy}
         onPrint={() => window.print()}
+        onSaveScenario={
+          onSaveScenario
+            ? () => onSaveScenario({ discountRatePct, cashFlows })
+            : undefined
+        }
       />
 
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">

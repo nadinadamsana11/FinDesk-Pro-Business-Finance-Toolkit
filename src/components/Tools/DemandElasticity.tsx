@@ -30,10 +30,14 @@ import {
   ValidationNotice,
 } from '../Common/SharedUI';
 
+import type { ScenarioInputMap } from '../../types/scenarios';
+
 interface DemandElasticityProps {
   currency: CurrencyCode;
   isFavorite: boolean;
   onToggleFavorite: () => void;
+  initialInputs?: ScenarioInputMap;
+  onSaveScenario?: (inputs: ScenarioInputMap) => void;
 }
 
 const DEFAULTS = {
@@ -47,11 +51,13 @@ export const DemandElasticity: React.FC<DemandElasticityProps> = ({
   currency,
   isFavorite,
   onToggleFavorite,
+  initialInputs,
+  onSaveScenario,
 }) => {
-  const [p1, setP1] = useState(DEFAULTS.initialPrice);
-  const [p2, setP2] = useState(DEFAULTS.newPrice);
-  const [q1, setQ1] = useState(DEFAULTS.initialQuantity);
-  const [q2, setQ2] = useState(DEFAULTS.newQuantity);
+  const [p1, setP1] = useState(String(initialInputs?.initialPrice ?? DEFAULTS.initialPrice));
+  const [p2, setP2] = useState(String(initialInputs?.newPrice ?? DEFAULTS.newPrice));
+  const [q1, setQ1] = useState(String(initialInputs?.initialQuantity ?? DEFAULTS.initialQuantity));
+  const [q2, setQ2] = useState(String(initialInputs?.newQuantity ?? DEFAULTS.newQuantity));
 
   const sym = CURRENCIES[currency].symbol;
 
@@ -137,6 +143,17 @@ export const DemandElasticity: React.FC<DemandElasticityProps> = ({
         }}
         onCopyResults={handleCopy}
         onPrint={() => window.print()}
+        onSaveScenario={
+          onSaveScenario
+            ? () =>
+                onSaveScenario({
+                  initialPrice: p1,
+                  newPrice: p2,
+                  initialQuantity: q1,
+                  newQuantity: q2,
+                })
+            : undefined
+        }
       />
 
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">

@@ -17,6 +17,7 @@ import {
   Clock,
   X,
   Calculator,
+  GitCompareArrows,
 } from 'lucide-react';
 import { TOOL_CATEGORIES, TOOLS, TOOL_BY_ID, type ToolId } from '../../data/tools';
 
@@ -44,6 +45,9 @@ interface SidebarProps {
   collapsed: boolean;
   mobileOpen: boolean;
   onCloseMobile: () => void;
+  scenariosActive: boolean;
+  scenarioCount: number;
+  onOpenScenarios: () => void;
 }
 
 export const Sidebar: React.FC<SidebarProps> = ({
@@ -54,6 +58,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
   collapsed,
   mobileOpen,
   onCloseMobile,
+  scenariosActive,
+  scenarioCount,
+  onOpenScenarios,
 }) => {
   const handleSelect = (id: ToolId) => {
     onSelectTool(id);
@@ -97,6 +104,43 @@ export const Sidebar: React.FC<SidebarProps> = ({
         aria-label="Financial toolkit modules"
         className="flex-1 overflow-y-auto px-3 py-4 space-y-6"
       >
+        {/* Saved Scenarios & Comparison */}
+        <div>
+          <button
+            type="button"
+            title={isCompact ? 'Saved Scenarios & Comparison' : undefined}
+            aria-label="Saved Scenarios & Comparison"
+            aria-current={scenariosActive ? 'page' : undefined}
+            onClick={() => {
+              onOpenScenarios();
+              onCloseMobile();
+            }}
+            className={`w-full flex items-center ${
+              isCompact ? 'justify-center px-2 py-2.5' : 'justify-between gap-2 px-2.5 py-2'
+            } rounded-lg text-xs font-medium transition-colors text-left cursor-pointer ${
+              scenariosActive
+                ? 'bg-[#6366F1]/18 text-[#C7D2FE] border border-[#6366F1]/40'
+                : 'text-[#CBD5E1] hover:bg-[#1C212B] hover:text-[#F8FAFC] border border-[#2A3140]/80'
+            }`}
+          >
+            <span className="flex items-center gap-2.5 min-w-0">
+              <GitCompareArrows
+                className={`w-4 h-4 shrink-0 ${
+                  scenariosActive ? 'text-[#818CF8]' : 'text-[#10B981]'
+                }`}
+              />
+              {!isCompact && (
+                <span className="truncate">Saved Scenarios</span>
+              )}
+            </span>
+            {!isCompact && (
+              <span className="font-mono tabular-nums text-[11px] text-[#94A3B8] shrink-0">
+                {scenarioCount}
+              </span>
+            )}
+          </button>
+        </div>
+
         {/* Favorites */}
         {!isCompact && favorites.length > 0 && (
           <div>
@@ -149,7 +193,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               <ul className="space-y-0.5">
                 {tools.map((tool) => {
                   const Icon = TOOL_ICONS[tool.id];
-                  const active = activeTool === tool.id;
+                  const active = !scenariosActive && activeTool === tool.id;
                   return (
                     <li key={tool.id}>
                       <button

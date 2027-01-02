@@ -31,10 +31,14 @@ import {
   ValidationNotice,
 } from '../Common/SharedUI';
 
+import type { ScenarioInputMap } from '../../types/scenarios';
+
 interface MarginMarkupProps {
   currency: CurrencyCode;
   isFavorite: boolean;
   onToggleFavorite: () => void;
+  initialInputs?: ScenarioInputMap;
+  onSaveScenario?: (inputs: ScenarioInputMap) => void;
 }
 
 const MODE_LABELS: { id: MarginSolveMode; label: string; aLabel: string; bLabel: string; bSuffix: string }[] = [
@@ -48,11 +52,18 @@ export const MarginMarkupDiscount: React.FC<MarginMarkupProps> = ({
   currency,
   isFavorite,
   onToggleFavorite,
+  initialInputs,
+  onSaveScenario,
 }) => {
-  const [mode, setMode] = useState<MarginSolveMode>('cost-price');
-  const [inputA, setInputA] = useState('60');
-  const [inputB, setInputB] = useState('100');
-  const [discountPct, setDiscountPct] = useState('15');
+  const [mode, setMode] = useState<MarginSolveMode>(() => {
+    const m = initialInputs?.mode;
+    return m === 'cost-margin' || m === 'cost-markup' || m === 'price-margin'
+      ? m
+      : 'cost-price';
+  });
+  const [inputA, setInputA] = useState(String(initialInputs?.inputA ?? '60'));
+  const [inputB, setInputB] = useState(String(initialInputs?.inputB ?? '100'));
+  const [discountPct, setDiscountPct] = useState(String(initialInputs?.discountPct ?? '15'));
 
   const sym = CURRENCIES[currency].symbol;
   const activeMode = MODE_LABELS.find((m) => m.id === mode)!;
@@ -151,6 +162,11 @@ export const MarginMarkupDiscount: React.FC<MarginMarkupProps> = ({
         }}
         onCopyResults={handleCopy}
         onPrint={() => window.print()}
+        onSaveScenario={
+          onSaveScenario
+            ? () => onSaveScenario({ mode, inputA, inputB, discountPct })
+            : undefined
+        }
       />
 
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">

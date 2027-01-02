@@ -29,10 +29,14 @@ import {
   ValidationNotice,
 } from '../Common/SharedUI';
 
+import type { ScenarioInputMap } from '../../types/scenarios';
+
 interface EoqInventoryProps {
   currency: CurrencyCode;
   isFavorite: boolean;
   onToggleFavorite: () => void;
+  initialInputs?: ScenarioInputMap;
+  onSaveScenario?: (inputs: ScenarioInputMap) => void;
 }
 
 const DEFAULTS = {
@@ -49,14 +53,16 @@ export const EoqInventory: React.FC<EoqInventoryProps> = ({
   currency,
   isFavorite,
   onToggleFavorite,
+  initialInputs,
+  onSaveScenario,
 }) => {
-  const [annualDemand, setAnnualDemand] = useState(DEFAULTS.annualDemand);
-  const [orderingCost, setOrderingCost] = useState(DEFAULTS.orderingCost);
-  const [holdingCost, setHoldingCost] = useState(DEFAULTS.holdingCostPerUnit);
-  const [leadTimeDays, setLeadTimeDays] = useState(DEFAULTS.leadTimeDays);
-  const [workingDays, setWorkingDays] = useState(DEFAULTS.workingDaysPerYear);
-  const [safetyStock, setSafetyStock] = useState(DEFAULTS.safetyStock);
-  const [unitPrice, setUnitPrice] = useState(DEFAULTS.unitPurchasePrice);
+  const [annualDemand, setAnnualDemand] = useState(String(initialInputs?.annualDemand ?? DEFAULTS.annualDemand));
+  const [orderingCost, setOrderingCost] = useState(String(initialInputs?.orderingCost ?? DEFAULTS.orderingCost));
+  const [holdingCost, setHoldingCost] = useState(String(initialInputs?.holdingCostPerUnit ?? DEFAULTS.holdingCostPerUnit));
+  const [leadTimeDays, setLeadTimeDays] = useState(String(initialInputs?.leadTimeDays ?? DEFAULTS.leadTimeDays));
+  const [workingDays, setWorkingDays] = useState(String(initialInputs?.workingDaysPerYear ?? DEFAULTS.workingDaysPerYear));
+  const [safetyStock, setSafetyStock] = useState(String(initialInputs?.safetyStock ?? DEFAULTS.safetyStock));
+  const [unitPrice, setUnitPrice] = useState(String(initialInputs?.unitPurchasePrice ?? DEFAULTS.unitPurchasePrice));
 
   const sym = CURRENCIES[currency].symbol;
 
@@ -134,6 +140,20 @@ export const EoqInventory: React.FC<EoqInventoryProps> = ({
         }}
         onCopyResults={handleCopy}
         onPrint={() => window.print()}
+        onSaveScenario={
+          onSaveScenario
+            ? () =>
+                onSaveScenario({
+                  annualDemand,
+                  orderingCost,
+                  holdingCostPerUnit: holdingCost,
+                  leadTimeDays,
+                  workingDaysPerYear: workingDays,
+                  safetyStock,
+                  unitPurchasePrice: unitPrice,
+                })
+            : undefined
+        }
       />
 
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">

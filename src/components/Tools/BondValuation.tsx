@@ -29,10 +29,14 @@ import {
   ValidationNotice,
 } from '../Common/SharedUI';
 
+import type { ScenarioInputMap } from '../../types/scenarios';
+
 interface BondProps {
   currency: CurrencyCode;
   isFavorite: boolean;
   onToggleFavorite: () => void;
+  initialInputs?: ScenarioInputMap;
+  onSaveScenario?: (inputs: ScenarioInputMap) => void;
 }
 
 const DEFAULTS = {
@@ -48,13 +52,17 @@ export const BondValuation: React.FC<BondProps> = ({
   currency,
   isFavorite,
   onToggleFavorite,
+  initialInputs,
+  onSaveScenario,
 }) => {
-  const [faceValue, setFaceValue] = useState(DEFAULTS.faceValue);
-  const [couponRate, setCouponRate] = useState(DEFAULTS.couponRatePct);
-  const [years, setYears] = useState(DEFAULTS.yearsToMaturity);
-  const [marketYield, setMarketYield] = useState(DEFAULTS.marketYieldPct);
-  const [marketPrice, setMarketPrice] = useState(DEFAULTS.marketPrice);
-  const [freq, setFreq] = useState<1 | 2>(DEFAULTS.paymentsPerYear);
+  const [faceValue, setFaceValue] = useState(String(initialInputs?.faceValue ?? DEFAULTS.faceValue));
+  const [couponRate, setCouponRate] = useState(String(initialInputs?.couponRatePct ?? DEFAULTS.couponRatePct));
+  const [years, setYears] = useState(String(initialInputs?.yearsToMaturity ?? DEFAULTS.yearsToMaturity));
+  const [marketYield, setMarketYield] = useState(String(initialInputs?.marketYieldPct ?? DEFAULTS.marketYieldPct));
+  const [marketPrice, setMarketPrice] = useState(String(initialInputs?.marketPrice ?? DEFAULTS.marketPrice));
+  const [freq, setFreq] = useState<1 | 2>(() =>
+    String(initialInputs?.paymentsPerYear) === '1' ? 1 : DEFAULTS.paymentsPerYear
+  );
 
   const sym = CURRENCIES[currency].symbol;
 
@@ -129,6 +137,19 @@ export const BondValuation: React.FC<BondProps> = ({
         }}
         onCopyResults={handleCopy}
         onPrint={() => window.print()}
+        onSaveScenario={
+          onSaveScenario
+            ? () =>
+                onSaveScenario({
+                  faceValue,
+                  couponRatePct: couponRate,
+                  yearsToMaturity: years,
+                  marketYieldPct: marketYield,
+                  marketPrice,
+                  paymentsPerYear: String(freq),
+                })
+            : undefined
+        }
       />
 
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">

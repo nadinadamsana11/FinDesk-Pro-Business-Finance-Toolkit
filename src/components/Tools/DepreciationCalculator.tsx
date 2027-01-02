@@ -28,10 +28,14 @@ import {
   ValidationNotice,
 } from '../Common/SharedUI';
 
+import type { ScenarioInputMap } from '../../types/scenarios';
+
 interface DepreciationProps {
   currency: CurrencyCode;
   isFavorite: boolean;
   onToggleFavorite: () => void;
+  initialInputs?: ScenarioInputMap;
+  onSaveScenario?: (inputs: ScenarioInputMap) => void;
 }
 
 const DEFAULTS = {
@@ -44,10 +48,12 @@ export const DepreciationCalculator: React.FC<DepreciationProps> = ({
   currency,
   isFavorite,
   onToggleFavorite,
+  initialInputs,
+  onSaveScenario,
 }) => {
-  const [assetCost, setAssetCost] = useState(DEFAULTS.assetCost);
-  const [salvageValue, setSalvageValue] = useState(DEFAULTS.salvageValue);
-  const [usefulLife, setUsefulLife] = useState(DEFAULTS.usefulLifeYears);
+  const [assetCost, setAssetCost] = useState(String(initialInputs?.assetCost ?? DEFAULTS.assetCost));
+  const [salvageValue, setSalvageValue] = useState(String(initialInputs?.salvageValue ?? DEFAULTS.salvageValue));
+  const [usefulLife, setUsefulLife] = useState(String(initialInputs?.usefulLifeYears ?? DEFAULTS.usefulLifeYears));
 
   const sym = CURRENCIES[currency].symbol;
 
@@ -130,6 +136,16 @@ export const DepreciationCalculator: React.FC<DepreciationProps> = ({
         }}
         onCopyResults={handleCopy}
         onPrint={() => window.print()}
+        onSaveScenario={
+          onSaveScenario
+            ? () =>
+                onSaveScenario({
+                  assetCost,
+                  salvageValue,
+                  usefulLifeYears: usefulLife,
+                })
+            : undefined
+        }
       />
 
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">

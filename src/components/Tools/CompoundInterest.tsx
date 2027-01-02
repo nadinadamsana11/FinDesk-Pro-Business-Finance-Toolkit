@@ -32,10 +32,14 @@ import {
   ValidationNotice,
 } from '../Common/SharedUI';
 
+import type { ScenarioInputMap } from '../../types/scenarios';
+
 interface CompoundInterestProps {
   currency: CurrencyCode;
   isFavorite: boolean;
   onToggleFavorite: () => void;
+  initialInputs?: ScenarioInputMap;
+  onSaveScenario?: (inputs: ScenarioInputMap) => void;
 }
 
 const DEFAULTS = {
@@ -51,13 +55,22 @@ export const CompoundInterest: React.FC<CompoundInterestProps> = ({
   currency,
   isFavorite,
   onToggleFavorite,
+  initialInputs,
+  onSaveScenario,
 }) => {
-  const [mode, setMode] = useState<'FV' | 'PV'>(DEFAULTS.mode);
-  const [initialAmount, setInitialAmount] = useState(DEFAULTS.initialAmount);
-  const [periodicContribution, setPeriodicContribution] = useState(DEFAULTS.periodicContribution);
-  const [annualRatePct, setAnnualRatePct] = useState(DEFAULTS.annualRatePct);
-  const [years, setYears] = useState(DEFAULTS.years);
-  const [frequency, setFrequency] = useState<CompoundFrequency>(DEFAULTS.frequency);
+  const [mode, setMode] = useState<'FV' | 'PV'>(() =>
+    initialInputs?.mode === 'PV' ? 'PV' : DEFAULTS.mode
+  );
+  const [initialAmount, setInitialAmount] = useState(String(initialInputs?.initialAmount ?? DEFAULTS.initialAmount));
+  const [periodicContribution, setPeriodicContribution] = useState(
+    String(initialInputs?.periodicContribution ?? DEFAULTS.periodicContribution)
+  );
+  const [annualRatePct, setAnnualRatePct] = useState(String(initialInputs?.annualRatePct ?? DEFAULTS.annualRatePct));
+  const [years, setYears] = useState(String(initialInputs?.years ?? DEFAULTS.years));
+  const [frequency, setFrequency] = useState<CompoundFrequency>(() => {
+    const f = String(initialInputs?.frequency ?? '');
+    return f in COMPOUND_FREQUENCY_MAP ? (f as CompoundFrequency) : DEFAULTS.frequency;
+  });
 
   const sym = CURRENCIES[currency].symbol;
 
@@ -143,6 +156,19 @@ export const CompoundInterest: React.FC<CompoundInterestProps> = ({
         }}
         onCopyResults={handleCopy}
         onPrint={() => window.print()}
+        onSaveScenario={
+          onSaveScenario
+            ? () =>
+                onSaveScenario({
+                  mode,
+                  initialAmount,
+                  periodicContribution,
+                  annualRatePct,
+                  years,
+                  frequency,
+                })
+            : undefined
+        }
       />
 
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">

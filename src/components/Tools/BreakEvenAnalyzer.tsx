@@ -31,10 +31,14 @@ import {
   ValidationNotice,
 } from '../Common/SharedUI';
 
+import type { ScenarioInputMap } from '../../types/scenarios';
+
 interface BreakEvenProps {
   currency: CurrencyCode;
   isFavorite: boolean;
   onToggleFavorite: () => void;
+  initialInputs?: ScenarioInputMap;
+  onSaveScenario?: (inputs: ScenarioInputMap) => void;
 }
 
 const DEFAULTS = {
@@ -48,11 +52,13 @@ export const BreakEvenAnalyzer: React.FC<BreakEvenProps> = ({
   currency,
   isFavorite,
   onToggleFavorite,
+  initialInputs,
+  onSaveScenario,
 }) => {
-  const [fixedCosts, setFixedCosts] = useState(DEFAULTS.fixedCosts);
-  const [variableCost, setVariableCost] = useState(DEFAULTS.variableCostPerUnit);
-  const [sellingPrice, setSellingPrice] = useState(DEFAULTS.sellingPricePerUnit);
-  const [expectedUnits, setExpectedUnits] = useState(DEFAULTS.expectedUnits);
+  const [fixedCosts, setFixedCosts] = useState(String(initialInputs?.fixedCosts ?? DEFAULTS.fixedCosts));
+  const [variableCost, setVariableCost] = useState(String(initialInputs?.variableCostPerUnit ?? DEFAULTS.variableCostPerUnit));
+  const [sellingPrice, setSellingPrice] = useState(String(initialInputs?.sellingPricePerUnit ?? DEFAULTS.sellingPricePerUnit));
+  const [expectedUnits, setExpectedUnits] = useState(String(initialInputs?.expectedUnits ?? DEFAULTS.expectedUnits));
 
   const sym = CURRENCIES[currency].symbol;
 
@@ -127,6 +133,17 @@ export const BreakEvenAnalyzer: React.FC<BreakEvenProps> = ({
         }}
         onCopyResults={handleCopy}
         onPrint={() => window.print()}
+        onSaveScenario={
+          onSaveScenario
+            ? () =>
+                onSaveScenario({
+                  fixedCosts,
+                  variableCostPerUnit: variableCost,
+                  sellingPricePerUnit: sellingPrice,
+                  expectedUnits,
+                })
+            : undefined
+        }
       />
 
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
